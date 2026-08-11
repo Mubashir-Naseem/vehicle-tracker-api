@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: vehicle-tracker-db
+    environment:
+      POSTGRES_DB: vehicle_tracker
+      POSTGRES_USER: vehicle_tracker
+      POSTGRES_PASSWORD: vehicle_tracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - vehicle_tracker_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vehicle_tracker"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: vehicle-tracker-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: vehicle_tracker
+      DB_USER: vehicle_tracker
+      DB_PASSWORD: vehicle_tracker
+      CORS_ALLOWED_ORIGIN: http://localhost:5173
+    ports:
+      - "8080:8080"
+
+volumes:
+  vehicle_tracker_data:
